@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readdir, readFile, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { promisify } from "node:util";
@@ -26,6 +26,8 @@ export async function withPackedPlugin(root, use) {
     await exec("npm", ["pack", "--ignore-scripts", "--pack-destination", scratch], { cwd: root });
     const [archive, ...others] = await readdir(scratch);
     if (!archive || others.length) throw new Error("Expected one packed archive");
+    // Give the probe its own package scope even when TMPDIR is inside the plugin.
+    await writeFile(join(scratch, "package.json"), "{}");
     const installed = join(scratch, "node_modules", name);
     await mkdir(installed, { recursive: true });
     await exec("tar", ["-xzf", join(scratch, archive), "-C", installed, "--strip-components=1"]);

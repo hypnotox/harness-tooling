@@ -109,6 +109,13 @@ test("probes only packed files, cleans up and catches an omitted export", async 
     ]);
   });
   assert.ok(!existsSync(scratch));
+  // A project-local TMPDIR must not turn the probe into a package self-import.
+  const previous = process.env.TMPDIR;
+  process.env.TMPDIR = root;
+  t.after(() => {
+    if (previous === undefined) delete process.env.TMPDIR;
+    else process.env.TMPDIR = previous;
+  });
   write("package.json", { ...read("package.json"), files: ["plugin.json"] });
   await assert.rejects(
     withPackedPlugin(root, (packed) => packed.probe("console.log(1)")),
