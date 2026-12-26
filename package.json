@@ -1,0 +1,26 @@
+{
+  "name": "harness-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development tools for packaging and checking multi-harness plugins.",
+  "license": "AGPL-3.0-only",
+  "repository": "github:hypnotox/harness-tooling",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "bin": { "harness-tooling": "./src/cli.js" },
+  "exports": {
+    "./bundle": { "types": "./types/bundle.d.ts", "default": "./src/bundle.js" },
+    "./testing": { "types": "./types/testing.d.ts", "default": "./src/testing.js" }
+  },
+  "files": ["src", "types"],
+  "scripts": {
+    "types": "tsc",
+    "test": "node --test tests/*.test.js",
+    "check": "tsc --noEmit && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "esbuild": "0.28.2",
+    "typescript": "6.0.3"
+  }
+}
