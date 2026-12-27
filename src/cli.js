@@ -1,12 +1,18 @@
 #!/usr/bin/env node
 import { release, stable } from "./manifests.js";
 
-const help = `Run from the plugin root with harnessTooling configured in package.json.
+const help = `Run from the repository root with harnessTooling configured in package.json.
 
   harness-tooling check            Check manifests, versions and entry files
   harness-tooling version X.Y.Z    Update release fields, including any configured lockfile
 
-Version writes JSON files only. Rebuild any versioned bundles afterwards.
+Set lockfile to true or false and choose one layout.
+  claude       "versioned" or "versionless" for a single root plugin
+  manifests    Nonempty list of relative .json paths or {path, name} entries
+               for manifests whose name differs from the root package
+
+The root package sets the version. All checks run before any JSON writes.
+Rebuild any versioned bundles afterwards.
 No commits or tags are created.`;
 
 const args = process.argv.slice(2);

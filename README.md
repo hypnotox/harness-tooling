@@ -19,14 +19,38 @@ For a single plugin at the repository root, add the following fields to
 }
 ```
 
-Run `npm run check:manifests` in CI. It checks the package name and version
-against the Agent Plugins 1.0.0 manifest, the Claude plugin and its single
-local marketplace entry. It also checks the OpenCode server and declared omp
-extension files and rejects scripts that would require Git install preparation.
+The `claude` layout checks the Agent Plugins 1.0.0 manifest, the Claude
+plugin and its single local marketplace entry against the root package. It
+requires the OpenCode server export and an `omp` object. Set `claude` to
+`"versionless"` to require both Claude version fields to stay absent.
 
-Set `claude` to `"versionless"` to require both Claude version fields to stay
-absent. Set `lockfile` to `false` for repositories without a package lock.
-Otherwise both the lockfile version and its root package version must match.
+For a different layout, keep the same scripts and replace `claude` with
+`manifests`. List the additional files that share the root package version.
+
+```json
+{
+  "harnessTooling": {
+    "lockfile": true,
+    "manifests": [
+      "plugins/main/plugin.json",
+      { "path": "packages/helper/package.json", "name": "@example/helper" }
+    ]
+  }
+}
+```
+
+Choose exactly one of `claude` and `manifests`. List at least one file in
+`manifests`, using distinct repository-relative `.json` paths with forward
+slashes. Each file needs a top-level `version` and `name`. A path alone
+expects the root package name. Use an object with `path` and `name` for a
+different name. Leave out versionless files, the root `package.json` and the
+lockfile.
+
+Run `npm run check:manifests` in CI. Both layouts check declared OpenCode
+`./server` and `omp.extensions` files in the root package and reject scripts
+that would require Git install preparation. Set `lockfile` to `false` for
+repositories without a package lock. With `true`, both the lockfile version
+and its root package version must match `package.json`.
 
 Run `npm run set-version -- 1.2.3` from a consistent checkout. It checks all
 inputs before writing, prints each updated file and leaves dependencies alone.
